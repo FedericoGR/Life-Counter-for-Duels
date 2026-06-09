@@ -156,10 +156,12 @@ private fun PortraitDuelScreen(
         SettingsControls(
             keepScreenAwake = uiState.settings.keepScreenAwake,
             hapticsEnabled = uiState.settings.hapticsEnabled,
+            isLandscape = false,
             language = uiState.settings.language,
             strings = strings,
             onKeepScreenAwakeChanged = { onEvent(MatchEvent.SetKeepScreenAwake(it)) },
             onHapticsEnabledChanged = { onEvent(MatchEvent.SetHapticsEnabled(it)) },
+            onToggleOrientation = { onEvent(MatchEvent.ToggleOrientation) },
             onLanguageChanged = { onEvent(MatchEvent.SetLanguage(it)) }
         )
 
@@ -275,10 +277,12 @@ private fun LandscapeDuelScreen(
             SettingsControls(
                 keepScreenAwake = uiState.settings.keepScreenAwake,
                 hapticsEnabled = uiState.settings.hapticsEnabled,
+                isLandscape = true,
                 language = uiState.settings.language,
                 strings = strings,
                 onKeepScreenAwakeChanged = { onEvent(MatchEvent.SetKeepScreenAwake(it)) },
                 onHapticsEnabledChanged = { onEvent(MatchEvent.SetHapticsEnabled(it)) },
+                onToggleOrientation = { onEvent(MatchEvent.ToggleOrientation) },
                 onLanguageChanged = { onEvent(MatchEvent.SetLanguage(it)) }
             )
 

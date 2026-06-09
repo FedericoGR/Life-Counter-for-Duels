@@ -23,10 +23,12 @@ import com.example.duellpcounter.ui.theme.AppColors
 fun SettingsControls(
     keepScreenAwake: Boolean,
     hapticsEnabled: Boolean,
+    isLandscape: Boolean,
     language: AppLanguage,
     strings: AppStrings,
     onKeepScreenAwakeChanged: (Boolean) -> Unit,
     onHapticsEnabledChanged: (Boolean) -> Unit,
+    onToggleOrientation: () -> Unit,
     onLanguageChanged: (AppLanguage) -> Unit,
     modifier: Modifier = Modifier
 ) {
@@ -62,6 +64,12 @@ fun SettingsControls(
                 modifier = Modifier.weight(1f)
             )
         }
+        TextButtonBox(
+            text = "${strings.orientation}: ${if (isLandscape) strings.switchToPortrait else strings.switchToLandscape}",
+            contentDescription = "${strings.orientation}: ${if (isLandscape) strings.switchToPortrait else strings.switchToLandscape}",
+            onClick = onToggleOrientation,
+            modifier = Modifier.fillMaxWidth()
+        )
         TextButtonBox(
             text = "${strings.language}: ${language.displayName(strings)}",
             contentDescription = "${strings.language}: ${language.displayName(strings)}",

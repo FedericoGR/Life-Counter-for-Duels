@@ -17,6 +17,7 @@ sealed interface MatchEvent {
     data object ExportMatch : MatchEvent
     data object RollDie : MatchEvent
     data object TossCoin : MatchEvent
+    data object ToggleOrientation : MatchEvent
     data class ResetMatch(val startingLifePoints: Int) : MatchEvent
     data class SelectStartingLifePoints(val startingLifePoints: Int) : MatchEvent
     data class SetKeepScreenAwake(val enabled: Boolean) : MatchEvent

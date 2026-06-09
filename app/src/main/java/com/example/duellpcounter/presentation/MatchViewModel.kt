@@ -138,6 +138,9 @@ class MatchViewModel(
                 }
                 emitHapticFeedbackIfEnabled()
             }
+            MatchEvent.ToggleOrientation -> {
+                _uiEffects.tryEmit(MatchUiEffect.ToggleOrientation)
+            }
             is MatchEvent.ResetMatch -> {
                 matchState = MatchEngine.resetMatch(
                     matchState = matchState,

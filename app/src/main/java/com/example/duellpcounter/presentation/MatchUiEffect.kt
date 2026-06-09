@@ -7,4 +7,6 @@ sealed interface MatchUiEffect {
     ) : MatchUiEffect
 
     data object PerformHapticFeedback : MatchUiEffect
+
+    data object ToggleOrientation : MatchUiEffect
 }

@@ -443,6 +443,21 @@ class MatchViewModelTest {
     }
 
     @Test
+    fun toggleOrientationEmitsEffectWithoutPersisting() = runTest {
+        val repository = FakeMatchRepository()
+        val viewModel = createViewModel(repository = repository)
+        val effectDeferred = async(start = CoroutineStart.UNDISPATCHED) {
+            viewModel.uiEffects.first()
+        }
+
+        viewModel.onEvent(MatchEvent.ToggleOrientation)
+
+        assertEquals(MatchUiEffect.ToggleOrientation, effectDeferred.await())
+        assertTrue(repository.savedMatches.isEmpty())
+        assertTrue(repository.savedSettings.isEmpty())
+    }
+
+    @Test
     fun hapticsEnabledEmitsEffectForSuccessfulApply() = runTest {
         val viewModel = createViewModel(
             repository = FakeMatchRepository(settings = Settings(hapticsEnabled = true))
