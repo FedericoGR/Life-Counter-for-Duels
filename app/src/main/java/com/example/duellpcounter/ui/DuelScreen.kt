@@ -3,6 +3,7 @@ package com.example.duellpcounter.ui
 import android.content.res.Configuration
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -42,6 +43,7 @@ import com.example.duellpcounter.ui.components.LocalHapticsEnabled
 import com.example.duellpcounter.ui.components.LogPreview
 import com.example.duellpcounter.ui.components.PlayerPanel
 import com.example.duellpcounter.ui.components.PresetControls
+import com.example.duellpcounter.ui.components.ResetConfirmationDialog
 import com.example.duellpcounter.ui.components.SettingsControls
 import com.example.duellpcounter.ui.components.TextButtonBox
 import com.example.duellpcounter.ui.theme.AppColors
@@ -55,22 +57,40 @@ fun DuelScreen(
     val configuration = LocalConfiguration.current
     val isLandscape = configuration.orientation == Configuration.ORIENTATION_LANDSCAPE
     val strings = uiState.settings.language.strings()
+    var pendingResetLifePoints by rememberSaveable { mutableStateOf<Int?>(null) }
 
     CompositionLocalProvider(LocalHapticsEnabled provides uiState.settings.hapticsEnabled) {
-        if (isLandscape) {
-            LandscapeDuelScreen(
-                uiState = uiState,
-                strings = strings,
-                onEvent = onEvent,
-                modifier = modifier
-            )
-        } else {
-            PortraitDuelScreen(
-                uiState = uiState,
-                strings = strings,
-                onEvent = onEvent,
-                modifier = modifier
-            )
+        Box(modifier = modifier.fillMaxSize()) {
+            if (isLandscape) {
+                LandscapeDuelScreen(
+                    uiState = uiState,
+                    strings = strings,
+                    onEvent = onEvent,
+                    onPresetSelected = { pendingResetLifePoints = it },
+                    modifier = Modifier.fillMaxSize()
+                )
+            } else {
+                PortraitDuelScreen(
+                    uiState = uiState,
+                    strings = strings,
+                    onEvent = onEvent,
+                    onPresetSelected = { pendingResetLifePoints = it },
+                    modifier = Modifier.fillMaxSize()
+                )
+            }
+
+            pendingResetLifePoints?.let { startingLifePoints ->
+                ResetConfirmationDialog(
+                    startingLifePoints = startingLifePoints,
+                    strings = strings,
+                    onConfirm = {
+                        onEvent(MatchEvent.ResetMatch(startingLifePoints))
+                        pendingResetLifePoints = null
+                    },
+                    onCancel = { pendingResetLifePoints = null },
+                    modifier = Modifier.fillMaxSize()
+                )
+            }
         }
     }
 }
@@ -80,6 +100,7 @@ private fun PortraitDuelScreen(
     uiState: MatchUiState,
     strings: AppStrings,
     onEvent: (MatchEvent) -> Unit,
+    onPresetSelected: (Int) -> Unit,
     modifier: Modifier = Modifier
 ) {
     Column(
@@ -150,7 +171,7 @@ private fun PortraitDuelScreen(
         PresetControls(
             selectedStartingLifePoints = uiState.startingLifePoints,
             strings = strings,
-            onPresetSelected = { onEvent(MatchEvent.ResetMatch(it)) }
+            onPresetSelected = onPresetSelected
         )
 
         SettingsControls(
@@ -175,6 +196,7 @@ private fun LandscapeDuelScreen(
     uiState: MatchUiState,
     strings: AppStrings,
     onEvent: (MatchEvent) -> Unit,
+    onPresetSelected: (Int) -> Unit,
     modifier: Modifier = Modifier
 ) {
     var calculatorOpen by rememberSaveable { mutableStateOf(false) }
@@ -225,7 +247,8 @@ private fun LandscapeDuelScreen(
                     input = uiState.calculatorInput.text,
                     operation = uiState.selectedOperation,
                     errorMessage = uiState.calculatorInput.errorMessage,
-                    strings = strings
+                    strings = strings,
+                    compact = true
                 )
                 CalculatorKeypad(
                     operation = uiState.selectedOperation,
@@ -237,7 +260,9 @@ private fun LandscapeDuelScreen(
                         onEvent(MatchEvent.InputText("h"))
                         onEvent(MatchEvent.SubmitCalculatorInput)
                     },
-                    onSubmit = { onEvent(MatchEvent.SubmitCalculatorInput) }
+                    onSubmit = { onEvent(MatchEvent.SubmitCalculatorInput) },
+                    buttonMinHeight = 40.dp,
+                    verticalSpacing = 4.dp
                 )
             } else {
                 Text(
@@ -271,7 +296,7 @@ private fun LandscapeDuelScreen(
             PresetControls(
                 selectedStartingLifePoints = uiState.startingLifePoints,
                 strings = strings,
-                onPresetSelected = { onEvent(MatchEvent.ResetMatch(it)) }
+                onPresetSelected = onPresetSelected
             )
 
             SettingsControls(

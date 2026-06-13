@@ -10,7 +10,7 @@ import com.example.duellpcounter.domain.model.PlayerId
 
 object MatchEngine {
     const val DEFAULT_STARTING_LIFE_POINTS = 8000
-    val VALID_STARTING_LIFE_POINT_PRESETS = setOf(8000, 4000, 2000)
+    val VALID_STARTING_LIFE_POINT_PRESETS = setOf(8000, 4000, 16000)
 
     fun createNewMatch(
         startingLifePoints: Int = DEFAULT_STARTING_LIFE_POINTS,

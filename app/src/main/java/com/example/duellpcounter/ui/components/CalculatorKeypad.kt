@@ -6,6 +6,8 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.dp
 import com.example.duellpcounter.domain.model.LifePointOperation
 import com.example.duellpcounter.ui.AppStrings
 
@@ -25,11 +27,13 @@ fun CalculatorKeypad(
     onOperationSelected: (LifePointOperation) -> Unit,
     onHalve: () -> Unit,
     onSubmit: () -> Unit,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    buttonMinHeight: Dp = 48.dp,
+    verticalSpacing: Dp = ButtonSpacing
 ) {
     Column(
         modifier = modifier.fillMaxWidth(),
-        verticalArrangement = Arrangement.spacedBy(ButtonSpacing)
+        verticalArrangement = Arrangement.spacedBy(verticalSpacing)
     ) {
         CalculatorRows.forEach { row ->
             Row(
@@ -64,7 +68,8 @@ fun CalculatorKeypad(
                         },
                         contentDescription = label,
                         onClick = action,
-                        modifier = Modifier.weight(1f)
+                        modifier = Modifier.weight(1f),
+                        minHeight = buttonMinHeight
                     )
                 }
             }
@@ -73,7 +78,8 @@ fun CalculatorKeypad(
             text = "=",
             contentDescription = "${strings.equals}. ${strings.apply} ${strings.operationLabel(operation)}",
             onClick = onSubmit,
-            modifier = Modifier.fillMaxWidth()
+            modifier = Modifier.fillMaxWidth(),
+            minHeight = buttonMinHeight
         )
     }
 }

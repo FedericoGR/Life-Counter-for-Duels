@@ -11,7 +11,7 @@ An offline, dark-only life point counter for two-player card duels.
 ## MVP Features
 
 * Two-player life point counter with default 8000 LP.
-* Starting LP presets: 8000, 4000, and 2000.
+* Starting LP presets: 8000, 4000, and 16000.
 * Calculator-first changes with ADD, SUBTRACT, and SET modes.
 * Arithmetic expressions, percentages, `h`, `%n`, and `k` suffix support.
 * Undo and redo.
@@ -79,7 +79,7 @@ Track both players, apply life point changes through a calculator-first input, a
 
 Features:
 * Two-player life point tracking
-* 8000, 4000, and 2000 starting LP presets
+* 8000, 4000, and 16000 starting LP presets
 * Calculator input with arithmetic expressions
 * ADD, SUBTRACT, and SET modes
 * Undo and redo

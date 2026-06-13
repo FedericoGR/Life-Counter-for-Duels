@@ -31,12 +31,12 @@ class MatchEngineTest {
     }
 
     @Test
-    fun createNewMatch_acceptsPreset2000() {
-        val match = MatchEngine.createNewMatch(startingLifePoints = 2000)
+    fun createNewMatch_acceptsPreset16000() {
+        val match = MatchEngine.createNewMatch(startingLifePoints = 16000)
 
-        assertEquals(2000, match.startingLifePoints)
-        assertEquals(2000, match.playerOne.lifePoints)
-        assertEquals(2000, match.playerTwo.lifePoints)
+        assertEquals(16000, match.startingLifePoints)
+        assertEquals(16000, match.playerOne.lifePoints)
+        assertEquals(16000, match.playerTwo.lifePoints)
     }
 
     @Test

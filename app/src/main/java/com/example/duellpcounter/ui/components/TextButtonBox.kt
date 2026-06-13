@@ -21,6 +21,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.example.duellpcounter.ui.theme.AppColors
 
@@ -33,7 +34,8 @@ internal fun TextButtonBox(
     modifier: Modifier = Modifier,
     selected: Boolean = false,
     enabled: Boolean = true,
-    contentDescription: String = text
+    contentDescription: String = text,
+    minHeight: Dp = 48.dp
 ) {
     val borderColor = when {
         selected -> AppColors.SelectedBorder
@@ -50,7 +52,7 @@ internal fun TextButtonBox(
 
     Box(
         modifier = modifier
-            .defaultMinSize(minHeight = 48.dp)
+            .defaultMinSize(minHeight = minHeight)
             .border(BorderStroke(if (selected) 2.dp else 1.dp, borderColor))
             .clickable(enabled = enabled, onClick = onClickWithHaptics)
             .semantics(mergeDescendants = true) {

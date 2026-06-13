@@ -90,6 +90,8 @@ class DuelScreenTest {
 
         composeRule.onNodeWithContentDescription("Start new match with 4000 life points")
             .performClick()
+        composeRule.onNodeWithContentDescription("Confirm. Start new match with 4000 life points")
+            .performClick()
 
         composeRule.onAllNodesWithText("4000").assertCountEquals(2)
         composeRule.onNodeWithText("No actions yet").assertExists()

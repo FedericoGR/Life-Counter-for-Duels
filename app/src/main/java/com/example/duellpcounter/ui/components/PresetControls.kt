@@ -7,7 +7,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import com.example.duellpcounter.ui.AppStrings
 
-private val StartingLifePointPresets = listOf(8000, 4000, 2000)
+private val StartingLifePointPresets = listOf(8000, 4000, 16000)
 
 @Composable
 fun PresetControls(

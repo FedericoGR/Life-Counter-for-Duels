@@ -29,7 +29,7 @@
 * Verify invalid calculator input shows an error and preserves input.
 * Verify undo and redo.
 * Verify redo truncates after undo followed by a new action.
-* Verify presets `8000`, `4000`, and `2000`.
+* Verify presets `8000`, `4000`, and `16000`, including cancel/confirm before reset.
 * Verify persistence after app restart.
 * Verify undo and redo after app restart.
 * Verify export/share log.

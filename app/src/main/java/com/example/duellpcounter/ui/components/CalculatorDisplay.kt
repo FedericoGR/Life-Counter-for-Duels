@@ -26,10 +26,12 @@ fun CalculatorDisplay(
     operation: LifePointOperation,
     errorMessage: String?,
     strings: AppStrings,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    compact: Boolean = false
 ) {
     val visibleInput = input.ifBlank { "0" }
     val operationLabel = strings.operationLabel(operation)
+    val padding = if (compact) 8.dp else 12.dp
 
     Column(
         modifier = modifier
@@ -38,7 +40,7 @@ fun CalculatorDisplay(
             .semantics {
                 contentDescription = "${strings.calculatorInput} $visibleInput. ${strings.mode} $operationLabel."
             }
-            .padding(12.dp)
+            .padding(padding)
     ) {
         Text(
             text = operationLabel,
@@ -48,7 +50,7 @@ fun CalculatorDisplay(
         Text(
             text = visibleInput,
             color = Color.White,
-            style = MaterialTheme.typography.headlineMedium,
+            style = if (compact) MaterialTheme.typography.titleLarge else MaterialTheme.typography.headlineMedium,
             textAlign = TextAlign.End,
             modifier = Modifier.fillMaxWidth()
         )
