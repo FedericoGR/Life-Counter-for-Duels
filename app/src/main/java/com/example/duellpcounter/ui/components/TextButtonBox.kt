@@ -1,6 +1,7 @@
 package com.example.duellpcounter.ui.components
 
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
@@ -37,23 +38,18 @@ internal fun TextButtonBox(
     contentDescription: String = text,
     minHeight: Dp = 48.dp
 ) {
-    val borderColor = when {
-        selected -> AppColors.SelectedBorder
-        enabled -> AppColors.Border
-        else -> AppColors.DisabledBorder
-    }
-    val textColor = when {
-        selected -> Color.White
-        enabled -> Color.White
-        else -> AppColors.DisabledText
-    }
+    val textColor = if (enabled) Color.White else AppColors.DisabledText
     val selectedPrefix = if (selected) "Selected. " else ""
     val onClickWithHaptics = rememberHapticClick(onClick)
 
     Box(
         modifier = modifier
             .defaultMinSize(minHeight = minHeight)
-            .border(BorderStroke(if (selected) 2.dp else 1.dp, borderColor))
+            .background(AppColors.ControlSurface)
+            .then(
+                if (selected) Modifier.border(BorderStroke(2.dp, AppColors.SelectedBorder))
+                else Modifier
+            )
             .clickable(enabled = enabled, onClick = onClickWithHaptics)
             .semantics(mergeDescendants = true) {
                 role = Role.Button
@@ -69,7 +65,7 @@ internal fun TextButtonBox(
         contentAlignment = Alignment.Center
     ) {
         Text(
-            text = if (selected) "[$text]" else text,
+            text = if (selected) "✓ $text" else text,
             color = textColor,
             style = MaterialTheme.typography.bodyMedium,
             fontWeight = if (selected) FontWeight.Bold else FontWeight.Normal,

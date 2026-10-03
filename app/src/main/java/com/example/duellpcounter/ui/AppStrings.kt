@@ -6,6 +6,7 @@ import com.example.duellpcounter.domain.model.LifePointOperation
 data class AppStrings(
     val playerOne: String,
     val playerTwo: String,
+    val selected: String,
     val optionsTitle: String,
     val keepAwake: String,
     val haptics: String,
@@ -78,6 +79,7 @@ data class AppStrings(
         val ENGLISH = AppStrings(
             playerOne = "Player 1",
             playerTwo = "Player 2",
+            selected = "Selected",
             optionsTitle = "Options",
             keepAwake = "Awake",
             haptics = "Haptics",
@@ -130,6 +132,7 @@ data class AppStrings(
         val SPANISH = AppStrings(
             playerOne = "Jugador 1",
             playerTwo = "Jugador 2",
+            selected = "Seleccionado",
             optionsTitle = "Opciones",
             keepAwake = "Pantalla activa",
             haptics = "Haptica",

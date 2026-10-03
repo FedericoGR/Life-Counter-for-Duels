@@ -1,7 +1,6 @@
 package com.example.duellpcounter.ui.components
 
-import androidx.compose.foundation.BorderStroke
-import androidx.compose.foundation.border
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -30,14 +29,14 @@ fun LogPreview(
     Column(
         modifier = modifier
             .fillMaxWidth()
-            .border(BorderStroke(1.dp, AppColors.Border))
+            .background(AppColors.Surface)
             .semantics { contentDescription = strings.recentActionLog }
             .padding(12.dp)
     ) {
         Text(
             text = strings.recentLog,
             color = Color.White,
-            style = MaterialTheme.typography.titleMedium,
+            style = MaterialTheme.typography.titleSmall,
             modifier = Modifier.semantics { heading() }
         )
         if (latestEntries.isEmpty()) {

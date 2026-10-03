@@ -101,7 +101,6 @@ class MatchViewModel(
                 if (matchState != previousMatchState) {
                     markLocalCommittedAction()
                     persistCurrentMatch()
-                    emitHapticFeedbackIfEnabled()
                 }
             }
             MatchEvent.Redo -> {
@@ -112,7 +111,6 @@ class MatchViewModel(
                 if (matchState != previousMatchState) {
                     markLocalCommittedAction()
                     persistCurrentMatch()
-                    emitHapticFeedbackIfEnabled()
                 }
             }
             MatchEvent.ExportMatch -> {
@@ -128,7 +126,6 @@ class MatchViewModel(
                     AppLanguage.ENGLISH -> "Dice: ${randomProvider.nextDieRoll()}"
                     AppLanguage.SPANISH -> "Dado: ${randomProvider.nextDieRoll()}"
                 }
-                emitHapticFeedbackIfEnabled()
             }
             MatchEvent.TossCoin -> {
                 val heads = randomProvider.nextCoinIsHeads()
@@ -136,7 +133,6 @@ class MatchViewModel(
                     AppLanguage.ENGLISH -> if (heads) "Coin: Heads" else "Coin: Tails"
                     AppLanguage.SPANISH -> if (heads) "Moneda: Cara" else "Moneda: Cruz"
                 }
-                emitHapticFeedbackIfEnabled()
             }
             MatchEvent.ToggleOrientation -> {
                 _uiEffects.tryEmit(MatchUiEffect.ToggleOrientation)
@@ -155,7 +151,6 @@ class MatchViewModel(
                 markLocalCommittedAction()
                 persistCurrentMatch()
                 persistSettings()
-                emitHapticFeedbackIfEnabled()
             }
             is MatchEvent.SelectStartingLifePoints -> {
                 matchState = MatchEngine.resetMatch(
@@ -170,7 +165,6 @@ class MatchViewModel(
                 markLocalCommittedAction()
                 persistCurrentMatch()
                 persistSettings()
-                emitHapticFeedbackIfEnabled()
             }
             is MatchEvent.SetKeepScreenAwake -> {
                 settings = settings.copy(keepScreenAwake = event.enabled)
@@ -209,7 +203,6 @@ class MatchViewModel(
             is CalculatorEvaluationResult.Error -> {
                 errorMessage = result.message
                 lastAppliedChangeMessage = null
-                emitHapticFeedbackIfEnabled()
             }
         }
     }
@@ -218,7 +211,6 @@ class MatchViewModel(
         if (selectedOperation == LifePointOperation.SET && result.amount < 0) {
             errorMessage = "SET target cannot be negative."
             lastAppliedChangeMessage = null
-            emitHapticFeedbackIfEnabled()
             return
         }
 
@@ -264,7 +256,6 @@ class MatchViewModel(
         appliedActionCount += 1
         markLocalCommittedAction()
         persistCurrentMatch()
-        emitHapticFeedbackIfEnabled()
     }
 
     private fun markLocalCommittedAction() {
@@ -280,12 +271,6 @@ class MatchViewModel(
     private fun persistSettings() {
         viewModelScope.launch {
             repository.saveSettings(settings)
-        }
-    }
-
-    private fun emitHapticFeedbackIfEnabled() {
-        if (settings.hapticsEnabled) {
-            _uiEffects.tryEmit(MatchUiEffect.PerformHapticFeedback)
         }
     }
 
@@ -313,7 +298,10 @@ class MatchViewModel(
                 hapticsEnabled = settings.hapticsEnabled,
                 language = settings.language
             ),
-            logEntries = matchState.log.take(matchState.historyCursor).map { it.toUiState() },
+            logEntries = matchState.log.subList(
+                (matchState.historyCursor - RECENT_LOG_LIMIT).coerceAtLeast(0),
+                matchState.historyCursor
+            ).map { it.toUiState() },
             lastAppliedChangeMessage = lastAppliedChangeMessage,
             toolResultMessage = toolResultMessage,
             appliedActionCount = appliedActionCount
@@ -330,5 +318,9 @@ class MatchViewModel(
             previousLifePoints = change.previousLifePoints,
             resultLifePoints = change.resultLifePoints
         )
+    }
+
+    private companion object {
+        const val RECENT_LOG_LIMIT = 4
     }
 }

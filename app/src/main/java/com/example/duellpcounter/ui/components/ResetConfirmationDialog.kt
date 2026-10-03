@@ -4,24 +4,23 @@ import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.paneTitle
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.window.Dialog
+import androidx.compose.ui.window.DialogProperties
 import com.example.duellpcounter.ui.AppStrings
 import com.example.duellpcounter.ui.theme.AppColors
 
@@ -30,20 +29,16 @@ fun ResetConfirmationDialog(
     startingLifePoints: Int,
     strings: AppStrings,
     onConfirm: () -> Unit,
-    onCancel: () -> Unit,
-    modifier: Modifier = Modifier
+    onCancel: () -> Unit
 ) {
     val message = strings.confirmNewMatchMessage.format(startingLifePoints)
 
-    Box(
-        modifier = modifier
-            .fillMaxSize()
-            .background(Color.Black.copy(alpha = 0.82f))
-            .semantics {
-                contentDescription = "${strings.confirmNewMatchTitle} $message"
-            }
-            .padding(16.dp),
-        contentAlignment = Alignment.Center
+    Dialog(
+        onDismissRequest = onCancel,
+        properties = DialogProperties(
+            dismissOnBackPress = true,
+            dismissOnClickOutside = false
+        )
     ) {
         Column(
             modifier = Modifier
@@ -51,6 +46,7 @@ fun ResetConfirmationDialog(
                 .fillMaxWidth()
                 .background(AppColors.TrueBlack)
                 .border(BorderStroke(1.dp, AppColors.Border))
+                .semantics { paneTitle = strings.confirmNewMatchTitle }
                 .padding(16.dp),
             verticalArrangement = Arrangement.spacedBy(14.dp)
         ) {
@@ -80,7 +76,6 @@ fun ResetConfirmationDialog(
                     text = strings.confirm,
                     contentDescription = "${strings.confirm}. ${strings.startNewMatchWith} $startingLifePoints ${strings.lifePoints}",
                     onClick = onConfirm,
-                    selected = true,
                     modifier = Modifier.weight(1f)
                 )
             }

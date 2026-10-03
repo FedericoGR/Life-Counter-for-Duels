@@ -458,35 +458,6 @@ class MatchViewModelTest {
     }
 
     @Test
-    fun hapticsEnabledEmitsEffectForSuccessfulApply() = runTest {
-        val viewModel = createViewModel(
-            repository = FakeMatchRepository(settings = Settings(hapticsEnabled = true))
-        )
-        val effectDeferred = async(start = CoroutineStart.UNDISPATCHED) {
-            viewModel.uiEffects.first()
-        }
-
-        viewModel.submit("500")
-
-        assertEquals(MatchUiEffect.PerformHapticFeedback, effectDeferred.await())
-    }
-
-    @Test
-    fun hapticsEnabledEmitsEffectForInvalidApply() = runTest {
-        val viewModel = createViewModel(
-            repository = FakeMatchRepository(settings = Settings(hapticsEnabled = true))
-        )
-        val effectDeferred = async(start = CoroutineStart.UNDISPATCHED) {
-            viewModel.uiEffects.first()
-        }
-
-        viewModel.submit("500 +")
-
-        assertEquals(MatchUiEffect.PerformHapticFeedback, effectDeferred.await())
-        assertNotNull(viewModel.state.calculatorInput.errorMessage)
-    }
-
-    @Test
     fun inputEventsDoNotPersistMatchOrSettings() {
         val repository = FakeMatchRepository()
         val viewModel = createViewModel(repository = repository)
@@ -644,6 +615,22 @@ class MatchViewModelTest {
         require(effect is MatchUiEffect.ShareText)
         assertTrue(effect.text.contains("ADD from CALCULATOR (500): 8000 -> 8500"))
         assertFalse(effect.text.contains("ADD from CALCULATOR (200)"))
+    }
+
+    @Test
+    fun uiShowsOnlyFourRecentEntriesWhileExportKeepsFullHistory() = runTest {
+        val viewModel = createViewModel()
+        viewModel.onEvent(MatchEvent.SelectOperation(LifePointOperation.ADD))
+        (1..5).forEach { viewModel.submit(it.toString()) }
+
+        assertEquals(listOf("2", "3", "4", "5"), viewModel.state.logEntries.map { it.expression })
+        val effectDeferred = async(start = CoroutineStart.UNDISPATCHED) {
+            viewModel.uiEffects.first()
+        }
+        viewModel.onEvent(MatchEvent.ExportMatch)
+        val effect = effectDeferred.await() as MatchUiEffect.ShareText
+        assertTrue(effect.text.contains("ADD from CALCULATOR (1)"))
+        assertTrue(effect.text.contains("ADD from CALCULATOR (5)"))
     }
 
     @Test

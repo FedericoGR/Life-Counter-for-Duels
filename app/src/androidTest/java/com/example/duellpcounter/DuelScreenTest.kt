@@ -6,6 +6,8 @@ import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.test.espresso.Espresso.pressBack
+import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -15,6 +17,11 @@ import androidx.test.ext.junit.runners.AndroidJUnit4
 class DuelScreenTest {
     @get:Rule
     val composeRule = createAndroidComposeRule<MainActivity>()
+
+    @Before
+    fun startFromCleanMatch() {
+        resetTo8000()
+    }
 
     @Test
     fun initialScreen_showsBothPlayersAt8000AndKeyControls() {
@@ -28,7 +35,7 @@ class DuelScreenTest {
         composeRule.onNodeWithContentDescription("Undo unavailable").assertExists()
         composeRule.onNodeWithContentDescription("Redo unavailable").assertExists()
         composeRule.onNodeWithContentDescription("Share plain text log summary").assertExists()
-        composeRule.onNodeWithContentDescription("Keep screen awake off").assertExists()
+        composeRule.onNodeWithContentDescription("Awake off").assertExists()
         composeRule.onNodeWithContentDescription("Haptics off").assertExists()
     }
 
@@ -62,9 +69,10 @@ class DuelScreenTest {
     fun invalidInput_showsErrorAndPreservesInput() {
         composeRule.onNodeWithContentDescription("Equals. Apply SUBTRACT").performClick()
 
-        composeRule.onNodeWithText("0").assertExists()
+        composeRule.onNodeWithContentDescription("Calculator input 0. Mode SUBTRACT.")
+            .assertExists()
         composeRule.onNodeWithContentDescription(
-            "Error: Input cannot be empty."
+            "Error: Expression is empty."
         ).assertExists()
     }
 
@@ -90,11 +98,59 @@ class DuelScreenTest {
 
         composeRule.onNodeWithContentDescription("Start new match with 4000 life points")
             .performClick()
+        composeRule.onNodeWithText("Start new match?").assertExists()
         composeRule.onNodeWithContentDescription("Confirm. Start new match with 4000 life points")
             .performClick()
 
-        composeRule.onAllNodesWithText("4000").assertCountEquals(2)
+        composeRule.onNodeWithContentDescription("Selected. Player 1, 4000 life points")
+            .assertExists()
+        composeRule.onNodeWithContentDescription("Player 2, 4000 life points")
+            .assertExists()
+        composeRule.onNodeWithText("Start new match?").assertDoesNotExist()
         composeRule.onNodeWithText("No actions yet").assertExists()
+    }
+
+    @Test
+    fun presetCancel_keepsBothLifePointTotals() {
+        composeRule.onNodeWithContentDescription("Select add mode").performClick()
+        enter("500")
+        composeRule.onNodeWithContentDescription("Equals. Apply ADD").performClick()
+
+        composeRule.onNodeWithContentDescription("Start new match with 4000 life points")
+            .performClick()
+        composeRule.onNodeWithText("Start new match?").assertExists()
+        composeRule.onNodeWithContentDescription("Cancel").performClick()
+
+        composeRule.onNodeWithText("Start new match?").assertDoesNotExist()
+        composeRule.onNodeWithContentDescription("Selected. Player 1, 8500 life points")
+            .assertExists()
+        composeRule.onNodeWithContentDescription("Player 2, 8000 life points")
+            .assertExists()
+    }
+
+    @Test
+    fun presetBackDismissesDialogWithoutResetting() {
+        composeRule.onNodeWithContentDescription("Start new match with 4000 life points")
+            .performClick()
+        composeRule.onNodeWithText("Start new match?").assertExists()
+
+        pressBack()
+
+        composeRule.onNodeWithText("Start new match?").assertDoesNotExist()
+        composeRule.onNodeWithContentDescription("Selected. Player 1, 8000 life points")
+            .assertExists()
+        composeRule.onNodeWithContentDescription("Player 2, 8000 life points")
+            .assertExists()
+    }
+
+    private fun resetTo8000() {
+        composeRule.onNodeWithContentDescription(
+            "Start new match with 8000 life points",
+            substring = true
+        )
+            .performClick()
+        composeRule.onNodeWithContentDescription("Confirm. Start new match with 8000 life points")
+            .performClick()
     }
 
     private fun enter(text: String) {

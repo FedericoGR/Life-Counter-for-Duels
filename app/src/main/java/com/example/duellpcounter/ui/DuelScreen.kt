@@ -1,6 +1,10 @@
 package com.example.duellpcounter.ui
 
 import android.content.res.Configuration
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -87,8 +91,7 @@ fun DuelScreen(
                         onEvent(MatchEvent.ResetMatch(startingLifePoints))
                         pendingResetLifePoints = null
                     },
-                    onCancel = { pendingResetLifePoints = null },
-                    modifier = Modifier.fillMaxSize()
+                    onCancel = { pendingResetLifePoints = null }
                 )
             }
         }
@@ -120,6 +123,8 @@ private fun PortraitDuelScreen(
                 name = uiState.playerOneName.localizedDefaultPlayerName(strings),
                 lifePoints = uiState.playerOneLifePoints,
                 selected = uiState.selectedPlayer == PlayerId.PLAYER_ONE,
+                selectedLabel = strings.selected,
+                lifePointsLabel = strings.lifePoints,
                 onClick = { onEvent(MatchEvent.SelectPlayer(PlayerId.PLAYER_ONE)) },
                 modifier = Modifier.weight(1f)
             )
@@ -127,6 +132,8 @@ private fun PortraitDuelScreen(
                 name = uiState.playerTwoName.localizedDefaultPlayerName(strings),
                 lifePoints = uiState.playerTwoLifePoints,
                 selected = uiState.selectedPlayer == PlayerId.PLAYER_TWO,
+                selectedLabel = strings.selected,
+                lifePointsLabel = strings.lifePoints,
                 onClick = { onEvent(MatchEvent.SelectPlayer(PlayerId.PLAYER_TWO)) },
                 modifier = Modifier.weight(1f)
             )
@@ -219,6 +226,8 @@ private fun LandscapeDuelScreen(
             name = uiState.playerOneName.localizedDefaultPlayerName(strings),
             lifePoints = uiState.playerOneLifePoints,
             selected = uiState.selectedPlayer == PlayerId.PLAYER_ONE,
+            selectedLabel = strings.selected,
+            lifePointsLabel = strings.lifePoints,
             onClick = {
                 onEvent(MatchEvent.SelectPlayer(PlayerId.PLAYER_ONE))
                 calculatorOpen = true
@@ -236,35 +245,46 @@ private fun LandscapeDuelScreen(
                 .verticalScroll(rememberScrollState()),
             verticalArrangement = Arrangement.spacedBy(8.dp)
         ) {
-            if (calculatorOpen) {
-                TextButtonBox(
-                    text = strings.closeCalculator,
-                    contentDescription = strings.closeCalculatorDescription,
-                    onClick = { calculatorOpen = false },
-                    modifier = Modifier.fillMaxWidth()
-                )
-                CalculatorDisplay(
-                    input = uiState.calculatorInput.text,
-                    operation = uiState.selectedOperation,
-                    errorMessage = uiState.calculatorInput.errorMessage,
-                    strings = strings,
-                    compact = true
-                )
-                CalculatorKeypad(
-                    operation = uiState.selectedOperation,
-                    strings = strings,
-                    onInput = { onEvent(MatchEvent.InputDigit(it)) },
-                    onClear = { onEvent(MatchEvent.ClearInput) },
-                    onOperationSelected = { onEvent(MatchEvent.SelectOperation(it)) },
-                    onHalve = {
-                        onEvent(MatchEvent.InputText("h"))
-                        onEvent(MatchEvent.SubmitCalculatorInput)
-                    },
-                    onSubmit = { onEvent(MatchEvent.SubmitCalculatorInput) },
-                    buttonMinHeight = 40.dp,
-                    verticalSpacing = 4.dp
-                )
-            } else {
+            AnimatedVisibility(
+                visible = calculatorOpen,
+                enter = fadeIn(animationSpec = tween(140)),
+                exit = fadeOut(animationSpec = tween(140))
+            ) {
+                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    TextButtonBox(
+                        text = strings.closeCalculator,
+                        contentDescription = strings.closeCalculatorDescription,
+                        onClick = { calculatorOpen = false },
+                        modifier = Modifier.fillMaxWidth()
+                    )
+                    CalculatorDisplay(
+                        input = uiState.calculatorInput.text,
+                        operation = uiState.selectedOperation,
+                        errorMessage = uiState.calculatorInput.errorMessage,
+                        strings = strings,
+                        compact = true
+                    )
+                    CalculatorKeypad(
+                        operation = uiState.selectedOperation,
+                        strings = strings,
+                        onInput = { onEvent(MatchEvent.InputDigit(it)) },
+                        onClear = { onEvent(MatchEvent.ClearInput) },
+                        onOperationSelected = { onEvent(MatchEvent.SelectOperation(it)) },
+                        onHalve = {
+                            onEvent(MatchEvent.InputText("h"))
+                            onEvent(MatchEvent.SubmitCalculatorInput)
+                        },
+                        onSubmit = { onEvent(MatchEvent.SubmitCalculatorInput) },
+                        buttonMinHeight = 40.dp,
+                        verticalSpacing = 4.dp
+                    )
+                }
+            }
+            AnimatedVisibility(
+                visible = !calculatorOpen,
+                enter = fadeIn(animationSpec = tween(140)),
+                exit = fadeOut(animationSpec = tween(140))
+            ) {
                 Text(
                     text = strings.tapPlayerToOpenCalculator,
                     color = Color.White,
@@ -318,6 +338,8 @@ private fun LandscapeDuelScreen(
             name = uiState.playerTwoName.localizedDefaultPlayerName(strings),
             lifePoints = uiState.playerTwoLifePoints,
             selected = uiState.selectedPlayer == PlayerId.PLAYER_TWO,
+            selectedLabel = strings.selected,
+            lifePointsLabel = strings.lifePoints,
             onClick = {
                 onEvent(MatchEvent.SelectPlayer(PlayerId.PLAYER_TWO))
                 calculatorOpen = true

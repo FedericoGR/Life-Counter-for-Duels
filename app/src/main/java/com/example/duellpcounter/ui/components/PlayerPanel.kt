@@ -1,6 +1,7 @@
 package com.example.duellpcounter.ui.components
 
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -30,34 +31,44 @@ fun PlayerPanel(
     name: String,
     lifePoints: Int,
     selected: Boolean,
+    selectedLabel: String,
+    lifePointsLabel: String,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
     large: Boolean = false
 ) {
     val borderColor = if (selected) AppColors.SelectedBorder else AppColors.Border
-    val selectedText = if (selected) "Selected. " else ""
+    val selectedText = if (selected) "$selectedLabel. " else ""
     val onClickWithHaptics = rememberHapticClick(onClick)
 
     Column(
         modifier = modifier
             .defaultMinSize(minHeight = if (large) 180.dp else 128.dp)
-            .border(BorderStroke(2.dp, borderColor))
+            .background(AppColors.Surface)
+            .border(BorderStroke(if (selected) 2.dp else 1.dp, borderColor))
             .clickable(onClick = onClickWithHaptics)
             .semantics(mergeDescendants = true) {
                 role = Role.Button
-                contentDescription = "$selectedText$name, $lifePoints life points. Tap to select and open calculator."
-                stateDescription = if (selected) "Selected player" else "Not selected"
+                contentDescription = "$selectedText$name, $lifePoints $lifePointsLabel"
+                stateDescription = if (selected) selectedLabel else name
             }
             .padding(12.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.Center
     ) {
         Text(
-            text = if (selected) "[$name]" else name,
+            text = name,
             color = Color.White,
             style = MaterialTheme.typography.titleMedium,
             textAlign = TextAlign.Center
         )
+        if (selected) {
+            Text(
+                text = selectedLabel.uppercase(),
+                color = AppColors.MutedText,
+                style = MaterialTheme.typography.labelSmall
+            )
+        }
         Text(
             text = lifePoints.toString(),
             color = Color.White,

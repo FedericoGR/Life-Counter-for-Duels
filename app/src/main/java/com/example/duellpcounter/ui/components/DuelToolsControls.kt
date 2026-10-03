@@ -1,7 +1,10 @@
 package com.example.duellpcounter.ui.components
 
-import androidx.compose.foundation.BorderStroke
-import androidx.compose.foundation.border
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.core.tween
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -33,14 +36,14 @@ fun DuelToolsControls(
     Column(
         modifier = modifier
             .fillMaxWidth()
-            .border(BorderStroke(1.dp, AppColors.Border))
+            .background(AppColors.Surface)
             .padding(12.dp),
         verticalArrangement = Arrangement.spacedBy(8.dp)
     ) {
         Text(
             text = strings.toolsTitle,
             color = Color.White,
-            style = MaterialTheme.typography.titleMedium,
+            style = MaterialTheme.typography.titleSmall,
             modifier = Modifier.semantics { heading() }
         )
         Row(
@@ -60,17 +63,32 @@ fun DuelToolsControls(
                 modifier = Modifier.weight(1f)
             )
         }
-        Text(
-            text = toolResultMessage ?: strings.noToolResult,
-            color = if (toolResultMessage == null) AppColors.MutedText else Color.White,
-            style = MaterialTheme.typography.bodyLarge,
-            textAlign = TextAlign.Center,
-            modifier = Modifier
-                .fillMaxWidth()
-                .semantics {
-                    contentDescription = toolResultMessage ?: strings.noToolResult
-                    liveRegion = LiveRegionMode.Polite
-                }
-        )
+        if (toolResultMessage == null) {
+            Text(
+                text = strings.noToolResult,
+                color = AppColors.MutedText,
+                style = MaterialTheme.typography.bodyMedium,
+                textAlign = TextAlign.Center,
+                modifier = Modifier.fillMaxWidth()
+            )
+        }
+        AnimatedVisibility(
+            visible = toolResultMessage != null,
+            enter = fadeIn(animationSpec = tween(140)),
+            exit = fadeOut(animationSpec = tween(140))
+        ) {
+            Text(
+                text = toolResultMessage.orEmpty(),
+                color = Color.White,
+                style = MaterialTheme.typography.bodyLarge,
+                textAlign = TextAlign.Center,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .semantics {
+                        contentDescription = toolResultMessage.orEmpty()
+                        liveRegion = LiveRegionMode.Polite
+                    }
+            )
+        }
     }
 }

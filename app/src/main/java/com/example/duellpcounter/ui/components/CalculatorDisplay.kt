@@ -1,7 +1,10 @@
 package com.example.duellpcounter.ui.components
 
-import androidx.compose.foundation.BorderStroke
-import androidx.compose.foundation.border
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.core.tween
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -36,7 +39,7 @@ fun CalculatorDisplay(
     Column(
         modifier = modifier
             .fillMaxWidth()
-            .border(BorderStroke(1.dp, AppColors.Border))
+            .background(AppColors.Surface)
             .semantics {
                 contentDescription = "${strings.calculatorInput} $visibleInput. ${strings.mode} $operationLabel."
             }
@@ -54,9 +57,13 @@ fun CalculatorDisplay(
             textAlign = TextAlign.End,
             modifier = Modifier.fillMaxWidth()
         )
-        if (errorMessage != null) {
+        AnimatedVisibility(
+            visible = errorMessage != null,
+            enter = fadeIn(animationSpec = tween(140)),
+            exit = fadeOut(animationSpec = tween(140))
+        ) {
             Text(
-                text = errorMessage,
+                text = errorMessage.orEmpty(),
                 color = AppColors.ErrorText,
                 style = MaterialTheme.typography.bodyMedium,
                 modifier = Modifier
